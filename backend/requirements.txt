@@ -1,0 +1,51 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Finance-RAG Backend Dependencies
+# ═══════════════════════════════════════════════════════════════════════════════
+# Install: pip install -r requirements.txt
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ─── Core Framework ────────────────────────────────────────────────────────────
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# ─── Database ──────────────────────────────────────────────────────────────────
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.1
+
+# ─── Validation & Settings ────────────────────────────────────────────────────
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+
+# ─── Authentication ───────────────────────────────────────────────────────────
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.2.1
+
+# ─── AI / RAG (installed now, used in Milestones 7-9) ─────────────────────────
+langchain==0.3.14
+langchain-community==0.3.14
+langchain-google-genai==2.0.8
+sentence-transformers==3.3.1
+faiss-cpu==1.9.0.post1
+rank-bm25==0.2.2
+# Cross-encoder for re-ranking
+sentence-transformers>=3.3.1
+
+# ─── PDF / CSV Processing ─────────────────────────────────────────────────────
+pdfplumber==0.11.4
+pymupdf==1.25.1
+openpyxl==3.1.5
+
+# ─── HTTP Client ──────────────────────────────────────────────────────────────
+httpx==0.28.1
+
+# ─── Testing ──────────────────────────────────────────────────────────────────
+pytest==8.3.4
+pytest-asyncio==0.25.0
+httpx==0.28.1
+
+# ─── Utilities ────────────────────────────────────────────────────────────────
+python-dateutil==2.9.0

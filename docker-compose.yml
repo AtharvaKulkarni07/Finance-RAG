@@ -1,0 +1,86 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Docker Compose — Finance-RAG Development Stack
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Usage:
+#   docker-compose up -d          # Start all services
+#   docker-compose up -d postgres # Start only PostgreSQL
+#   docker-compose logs -f        # Follow logs
+#   docker-compose down           # Stop everything
+#   docker-compose down -v        # Stop + delete volumes (resets DB!)
+#
+# Why Docker Compose?
+# It defines your entire infrastructure as code. A new developer runs ONE
+# command and has the exact same environment as everyone else. No more
+# "works on my machine" — the machine IS the Docker container.
+#
+# Architecture:
+#   postgres (5432) ← backend (8000) ← frontend (5173) ← browser
+# ═══════════════════════════════════════════════════════════════════════════════
+
+services:
+  # ─── PostgreSQL Database ─────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: finance-rag-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: finance_rag
+    ports:
+      - "5432:5432"
+    volumes:
+      # Named volume for data persistence across container restarts
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── FastAPI Backend ─────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: finance-rag-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/finance_rag
+      - ENVIRONMENT=development
+      - DEBUG=true
+    env_file:
+      - ./backend/.env
+    volumes:
+      # Mount source code for hot-reload during development
+      - ./backend:/app
+      - backend-data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # ─── React Frontend (Development) ───────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: finance-rag-ui
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules  # Don't mount host node_modules
+    depends_on:
+      - backend
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  pgdata:
+    driver: local
+  backend-data:
+    driver: local
